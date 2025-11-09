@@ -1,0 +1,53 @@
+/* Estilos personalizados para KlificaWeb */
+
+/* Estilos para la tabla de materias */
+.subject textarea {
+    resize: vertical;
+    min-height: 40px;
+}
+
+/* Estilos para los botones */
+button {
+    transition: all 0.3s ease;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Estilos para los inputs */
+input, textarea {
+    transition: border-color 0.3s ease;
+}
+
+input:focus, textarea:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+/* Estilos para el manual del usuario */
+.manual-content {
+    max-height: 70vh;
+    overflow-y: auto;
+}
+
+/* Estilos para la tabla de calificaciones */
+table {
+    border-collapse: collapse;
+}
+
+th, td {
+    border: 1px solid #e5e7eb;
+}
+
+/* Estilos para impresión */
+@media print {
+    button {
+        display: none !important;
+    }
+    
+    #loginSection {
+        display: none !important;
+    }
+}

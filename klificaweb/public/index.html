@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KlificaWeb</title>
+    <!-- Incluye Tailwind CSS para estilos -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Incluye Font Awesome para íconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <!-- Incluye jsPDF para generar PDFs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.3.1/jspdf.umd.min.js"></script>
+    <!-- Incluye SQL.js para manejar una base de datos SQL en el navegador -->
+    <script src="https://cdn.jsdelivr.net/npm/sql.js@1.6.1/dist/sql-wasm.js"></script>
+    <!-- Incluye PDF.js para manejar archivos PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.10.377/pdf.min.js"></script>
+    
+    <!-- Estilos personalizados -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-white p-4">
+    <!-- Sección de Login -->
+    <div id="loginSection" class="max-w-4xl mx-auto border border-gray-300 p-4 rounded-lg shadow-md">
+        <h1 class="text-center text-lg font-bold mb-4">Iniciar Sesión</h1>
+        <div class="mb-4">
+            <input type="password" id="password" placeholder="Ingrese la contraseña" class="text-sm w-full mb-1 p-2 border border-gray-300 rounded" required>
+            <span id="passwordError" class="text-red-500 text-sm"></span>
+        </div>
+        <div class="mb-4">
+            <input type="text" id="licenseCode" placeholder="Ingrese el código de licencia" class="text-sm w-full mb-1 p-2 border border-gray-300 rounded" required>
+            <span id="licenseError" class="text-red-500 text-sm"></span>
+        </div>
+        <button onclick="login()" class="bg-blue-500 text-white px-4 py-2 mb-4 rounded">Iniciar Sesión</button>
+        <button onclick="showManual()" class="bg-green-500 text-white px-4 py-2 mb-4 rounded">Mostrar Manual</button>
+    </div>
+
+    <!-- Sección de Boletín -->
+    <div id="boletinSection" class="max-w-4xl mx-auto border border-gray-300 p-4 hidden rounded-lg shadow-md">
+        <!-- Contenido del boletín (igual al original) -->
+        <div class="flex flex-col md:flex-row justify-between items-center mb-4">
+            <div class="flex-1 mb-2 md:mb-0">
+                <span class="text-sm w-full mb-1 p-2 border border-gray-300 rounded block" id="institutionName">Liceo Bolivariano Juan del Carmen Piñero</span>
+                <span class="text-sm w-full mb-1 p-2 border border-gray-300 rounded block" id="institutionAddress">Carretera principal via al tocuyo sector Sabana Grande</span>
+                <span class="text-sm w-full mb-1 p-2 border border-gray-300 rounded block" id="institutionContact">Sanare-Lara</span>
+            </div>
+            <div class="flex-1 text-right">
+                <input type="text" placeholder="Año Escolar" class="text-sm w-full mb-1 p-2 border border-gray-300 rounded" required>
+                <input type="text" placeholder="No. de Lista" id="listNumber" class="text-sm w-full mb-1 p-2 border border-gray-300 rounded" required>
+                <p class="text-sm">Posición en la Sección: <span id="sectionPosition">1</span></p>
+            </div>
+        </div>
+        <h1 class="text-center text-lg font-bold mb-4">BOLETÍN DE CALIFICACIONES</h1>
+        <div class="mb-4">
+            <input type="text" placeholder="Año o Grado" class="text-sm w-full mb-1 p-2 border border-gray-300 rounded" oninput="loadSubjectsByGrade()" required>
+            <input type="text" id="section" placeholder="Sección" class="text-sm w-full mb-1 p-2 border border-gray-300 rounded" required>
+            <input type="text" id="studentName" placeholder="Nombre del Estudiante" class="text-sm w-full mb-1 p-2 border border-gray-300 rounded" required>
+            <input type="text" placeholder="C.I" class="text-sm w-full mb-1 p-2 border border-gray-300 rounded" required>
+            <input type="text" id="lapso" placeholder="Lapso" class="text-sm w-full mb-1 p-2 border border-gray-300 rounded" required>
+        </div>
+        <table class="w-full text-sm border-collapse border border-gray-300 mb-4">
+            <thead>
+                <tr>
+                    <th class="border border-gray-300 p-1">AREAS DE FORMACIÓN</th>
+                    <th class="border border-gray-300 p-1">Lap. 1</th>
+                    <th class="border border-gray-300 p-1">Lap. 2</th>
+                    <th class="border border-gray-300 p-1">Lap. 3</th>
+                    <th class="border border-gray-300 p-1">Definit.</th>
+                    <th class="border border-gray-300 p-1">Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="subjectsTableBody">
+                <tr class="subject">
+                    <td class="border border-gray-300 p-1"><textarea class="w-full p-1 border border-gray-300" style="white-space: pre-line;" placeholder="Materia" required></textarea></td>
+                    <td class="border border-gray-300 p-1"><input type="text" class="lap1 w-full p-1" onblur="calculateDefinitive()" required></td>
+                    <td class="border border-gray-300 p-1"><input type="text" class="lap2 w-full p-1" onblur="calculateDefinitive()" required></td>
+                    <td class="border border-gray-300 p-1"><input type="text" class="lap3 w-full p-1" onblur="calculateDefinitive()" required></td>
+                    <td class="border border-gray-300 p-1 definitive"></td>
+                    <td class="border border-gray-300 p-1"><button onclick="removeSubject(this)" class="bg-red-500 text-white px-2 py-1 rounded">Eliminar</button></td>
+                </tr>
+            </tbody>
+        </table>
+        <button onclick="addSubject()" class="bg-blue-500 text-white px-4 py-2 mb-4 rounded">Agregar Materia</button>
+        <div class="mb-4">
+            <textarea placeholder="OBSERVACIONES" class="w-full p-2 border border-gray-300 rounded"></textarea>
+        </div>
+        <div class="mb-4">
+            <p>Promedio del Estudiante: <span id="studentAverage">0.00</span></p>
+            <p>Promedio de la Sección: <span id="sectionAverage">0.00</span></p>
+            <p>Promedio del Lapso: <span id="lapsoAverage">0.00</span></p>
+            <p>Calificación Literal: <span id="literalGrade">Sin calificación</span></p>
+        </div>
+        <div class="flex justify-between">
+            <button onclick="loadPDF()" class="bg-green-500 text-white px-4 py-2 rounded">Cargar PDF</button>
+            <button onclick="saveEditablePDF()" class="bg-yellow-500 text-white px-4 py-2 rounded">Guardar PDF Editable</button>
+            <button onclick="downloadAllPDFs()" class="bg-purple-500 text-white px-4 py-2 rounded">Descargar Todos los Boletines</button>
+            <button onclick="printBoletin()" class="bg-gray-500 text-white px-4 py-2 rounded">Imprimir</button>
+            <button onclick="clearForm()" class="bg-red-500 text-white px-4 py-2 rounded">Limpiar Formulario</button>
+        </div>
+    </div>
+
+    <!-- Scripts de la aplicación -->
+    <script src="js/database.js"></script>
+    <script src="js/grade-calculator.js"></script>
+    <script src="js/pdf-utils.js"></script>
+    <script src="js/ui-handlers.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
